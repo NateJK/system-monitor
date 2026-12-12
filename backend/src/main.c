@@ -7,13 +7,14 @@
 
 // Start of the source c code for system_monitor application
 
-// Defines the data we want to track for each process
+// Defines the data we want to track for each process as a struct
 struct Process {
     int pid;
     int memory_kb;
     char name[16];
 };
 
+//Check to see if the file in path process is a number so we know it is an application
 int is_numeric(const char *name) {
     if (*name == '\0') {
         return 0;
