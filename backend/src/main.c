@@ -7,11 +7,11 @@
 
 // Start of the source c code for system_monitor application
 
-// Defines the data we want to track for each process as a struct
+// Stores information collected from an individual Linux Process
 struct Process {
-    int pid;
-    int memory_kb;
-    char name[16];
+    int pid;        // Unique identifier for the process.
+    int memory_kb;  // Resident memory usage of the process in kilobytes. (VmRSS)
+    char name[16];  // Kernal process name. including null terminator.
 };
 
 // Check to see if the file in path process is a number so we know it is an application
@@ -48,11 +48,11 @@ int compare_memory(const void *a, const void *b) {
 
 int main(void) {
 
-    struct Process *processes = NULL;
-    size_t process_count = 0;
-    size_t capacity = 0;
+    struct Process *processes = NULL; // Dynamic array to store process information.
+    size_t process_count = 0;         // Number of stored processes in the dynamic array.
+    size_t capacity = 0;              // Maximum entries before reallocation.
 
-    char line[256];
+    char line[256];                   // Buffer for reading process information.
 
     DIR *proc_dir = opendir("/proc");
 
@@ -67,8 +67,12 @@ int main(void) {
 
     while ((entry = readdir(proc_dir)) != NULL) {
         if (is_numeric(entry->d_name)) {
+            // Constructs the path to the process status file,
+            // limiting the output to the size of the path buffer to prevent overflow.
             snprintf(path, sizeof(path), "/proc/%s/status", entry->d_name);
 
+            // Traverses /proc and identify numeric process directories.
+            //Construct the patht to each process's indidividual status file.
             FILE *process_info;
             process_info = fopen(path, "r");
 
@@ -78,12 +82,17 @@ int main(void) {
                 return 1;
             }
 
+            // Initialize a new process record and reset validation
+            // flags to prevent data from carrying over between processes.
             struct Process current_process = {0};
 
             int found_memory = 0;
             int found_pid = 0;
             int found_name = 0;
 
+            // Read the status file line by line and extract required
+            // process attributes. Set each flag only after successfully
+            // parsing and storing its corresponding value.
             while (fgets(line, sizeof(line), process_info) != NULL) {
                 if (strncmp(line, "Pid:", 4) == 0) {
                     if (sscanf(line, "Pid: %d", &current_process.pid) == 1) {
@@ -100,9 +109,10 @@ int main(void) {
                 }
             }
 
+            // Only store processes with all required attributes.
+            // Copy the completed process record into the next available
+            // array slot and increment the number of stored processes.
             if (found_memory && found_pid && found_name) {
-                // printf("Name: %s | PID: %d | Memory: %d kB\n", current_process.name, current_process.pid, current_process.memory_kb);
-
                 if (capacity == process_count) {
                     if (capacity == 0) {
                         capacity = 16;
@@ -130,9 +140,11 @@ int main(void) {
                 processes[process_count] = current_process;
                 process_count++;
             }
+            // Close the current process's status file.
             fclose(process_info);
         }
     }
+    // Close the directory stream after process discovery.
     closedir(proc_dir);
 
     qsort(processes, process_count, sizeof(struct Process), compare_memory);
@@ -157,6 +169,8 @@ int main(void) {
            processes[i].memory_kb);
     }
 
+    // Release the dynamically allocated process array
+    // after sorting and displaying the results.
     free(processes);
     return 0;
 }
