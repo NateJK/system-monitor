@@ -1,9 +1,9 @@
-#include <stdio.h>
-#include <string.h>
-#include <dirent.h>
-#include <ctype.h>
-#include <stdlib.h>
-#include <stddef.h>
+#include <stdio.h> // File operations, formatted I/O, and error reporting.
+#include <string.h> // String comparison for identifying process status fields.
+#include <dirent.h> // Direcrtory traversal and procecss discovery in /proc.
+#include <ctype.h> // Character classification for identifying numeric PIDs.
+#include <stdlib.h> // Dynamic memory allocation, sorting, and deallocation.
+#include <stddef.h> // Standard definitions for size_t and NULL.
 
 // Start of the source c code for system_monitor application
 
@@ -14,7 +14,7 @@ struct Process {
     char name[16];
 };
 
-//Check to see if the file in path process is a number so we know it is an application
+// Check to see if the file in path process is a number so we know it is an application
 int is_numeric(const char *name) {
     if (*name == '\0') {
         return 0;
@@ -31,6 +31,8 @@ int is_numeric(const char *name) {
     return 1;
 }
 
+// Comparison function for qsort that orders processes
+// by resident memory usage from highest to lowest.
 int compare_memory(const void *a, const void *b) {
     const struct Process *process_a = (const struct Process *)a;
     const struct Process *process_b = (const struct Process *)b;
@@ -108,6 +110,9 @@ int main(void) {
                         capacity *= 2; 
                     }
 
+                    // Expand the process array when capacity is reached.
+                    // Use a temporary pointer to preserve the original
+                    // allocation if realoc fails preventing memory leaks.
                     struct Process *temp = realloc(processes, capacity * sizeof(struct Process));
 
                     if (temp == NULL) {
