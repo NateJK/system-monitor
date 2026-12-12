@@ -63,13 +63,18 @@ int main(void) {
 
     struct dirent *entry;
 
-    char path[256];
+    char path[13 + sizeof(entry->d_name)]; // Extra 13 bytes for "/proc/" and "/status"
 
     while ((entry = readdir(proc_dir)) != NULL) {
         if (is_numeric(entry->d_name)) {
             // Constructs the path to the process status file,
             // limiting the output to the size of the path buffer to prevent overflow.
-            snprintf(path, sizeof(path), "/proc/%s/status", entry->d_name);
+            int path_len =snprintf(path, sizeof(path), "/proc/%s/status", entry->d_name);
+
+            if (path_len < 0 || (size_t)path_len >= sizeof(path)) {
+                fprintf(stderr, "Path length exceeds buffer size for process %s\n", entry->d_name);
+                continue; // Skip to the next process if the path is too long or if snprintf fails.
+            }
 
             // Traverses /proc and identify numeric process directories.
             //Construct the patht to each process's indidividual status file.
@@ -79,7 +84,7 @@ int main(void) {
             if (process_info == NULL) {
                 perror("fopen");
 
-                return 1;
+                continue; // Skip to the next process if the status file cannot be opened.
             }
 
             // Initialize a new process record and reset validation
@@ -103,7 +108,7 @@ int main(void) {
                         found_memory = 1;
                     }
                 } else if (strncmp(line, "Name:", 5) == 0) {
-                    if (sscanf(line, "Name: %15s", current_process.name) == 1) {
+                    if (sscanf(line, "Name: %15[^\n]", current_process.name) == 1) {
                         found_name = 1;
                     }
                 }
