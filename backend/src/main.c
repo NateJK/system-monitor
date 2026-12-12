@@ -9,9 +9,11 @@
 
 // Stores information collected from an individual Linux Process
 struct Process {
-    int pid;        // Unique identifier for the process.
-    int memory_kb;  // Resident memory usage of the process in kilobytes. (VmRSS)
-    char name[16];  // Kernal process name. including null terminator.
+    int pid;             // Unique identifier for the process.
+    int memory_kb;       // Resident memory usage of the process in kilobytes. (VmRSS)
+    char name[16];       // Kernel process name. including null terminator.
+    unsigned long utime; // User mode CPU time consumed by the process in clock ticks.
+    unsigned long stime; // Kernel mode CPU time consumed by the process in clock ticks.
 };
 
 // Check to see if the file in path process is a number so we know it is an application
@@ -44,6 +46,34 @@ int compare_memory(const void *a, const void *b) {
     } else {
         return 0;
     }
+}
+
+// Function that gives us the cpu times
+int read_cpu_times(struct Process *process) {
+    char path[32]; // Enough space for /proc/<pid>/stat and null terminator.
+
+    int result = snprintf(path, sizeof(path), "/proc/%d/stat", process->pid);
+
+    if (result < 0 || (size_t)result >= sizeof(path)) {
+        fprintf(stderr, "Failed to construct path for process %s\n", process->name);
+        return 0;
+    }
+
+    FILE *process_info;
+    process_info = fopen(path, "r");
+
+    if (process_info == NULL) {
+        return 0;
+    }
+
+    char buf[4096];
+
+    if (fgets(buf, sizeof(buf), process_info) == NULL) {
+        fclose(process_info);
+        return 0;
+    }
+
+    fclose(process_info);
 }
 
 int main(void) {
