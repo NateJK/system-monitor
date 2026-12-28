@@ -1,31 +1,48 @@
-System Monitor
 
-A Linux system monitoring application built with a C backend and a Python desktop GUI.
+# Linux System Monitor
 
-Goals
+A lightweight system monitoring application written in C that retrieves process information directly from the Linux `/proc` filesystem.
 
-Monitor running processes and their resource usage.
+This project is designed to explore Linux internals, process management, resource monitoring, and low-level systems programming.
 
-Calculate CPU utilization from successive measurements.
+## Current Features
 
-Track memory consumption over time.
+- Dynamic discovery of running Linux processes
+- Process ID (PID) identification
+- Resident memory usage (VmRSS) monitoring
+- Process status file parsing
+- Structured storage of process information
 
-Sort and filter processes by resource usage.
+## Technologies
 
-Export monitoring data to CSV.
+- C
+- Linux
+- Bash
+- Git
+- Linux `/proc` filesystem
 
-Provide a desktop dashboard for viewing live statistics.
+## How It Works
 
-Technology
+The application traverses the `/proc` directory to identify active processes. For each process, it reads the corresponding status file and extracts the process ID and memory usage.
 
-C for the monitoring engine
+The collected information is stored in C structures and displayed through the terminal.
 
-Linux /proc filesystem for process information
+## Planned Features
 
-Python and PySide6 for the desktop GUI
+- CPU utilization monitoring
+- Process names and additional process information
+- System-wide memory statistics
+- Sorting processes by resource usage
+- Periodic refresh of process information
+- Graphical user interface
+- Raspberry Pi server resource monitoring
 
-Git for version control
+## Project Status
 
-Status
+In active development as an independent learning project focused on Linux and systems programming.
 
-Initial project setup.
+## Author
+
+Nathaniel Krajci
+
+Computer Science student at Penn State University, Class of 2028.
